@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, LoaderCircle } from "lucide-react";
+import { ArrowLeft, Save, LoaderCircle, Pencil, AlertCircle } from "lucide-react";
 import api from "../services/api";
 
 function EditCustomer() {
@@ -82,38 +81,56 @@ function EditCustomer() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <LoaderCircle className="animate-spin text-emerald-700" size={32} />
+      <div className="min-h-screen bg-[#f3f6f4] flex items-center justify-center">
+        <div className="text-center">
+          <LoaderCircle className="animate-spin text-emerald-700 mx-auto" size={32} />
+          <p className="text-sm text-slate-500 mt-3">Loading customer details...</p>
+        </div>
       </div>
     );
   }
 
+  const inputClass =
+    "w-full border border-slate-300 rounded-xl p-3 text-sm bg-white outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100";
+
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
+    <div className="min-h-screen bg-[#f3f6f4] px-4 py-6 sm:px-8 sm:py-10">
       <div className="max-w-2xl mx-auto">
 
         <button
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-slate-500 mb-6 hover:text-emerald-700"
+          className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm mb-6 transition"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={16} />
           Back to Dashboard
         </button>
 
-        <div className="bg-white rounded-2xl border p-6 sm:p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_30px_-18px_rgba(15,23,42,0.2)] p-5 sm:p-8">
 
-          <h1 className="text-2xl font-bold">Edit Customer</h1>
-          <p className="text-sm text-slate-400 mt-1 mb-7">
-            Update customer information
-          </p>
+          {/* Header */}
+          <div className="flex items-center gap-3.5 mb-8">
+            <div className="bg-emerald-50 text-emerald-700 w-12 h-12 rounded-2xl flex items-center justify-center">
+              <Pencil size={22} />
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                Edit Customer
+              </h1>
+              <p className="text-sm text-slate-500 mt-0.5">
+                Update customer information
+              </p>
+            </div>
+          </div>
 
           {error && (
-            <p className="bg-red-50 text-red-600 p-3 rounded-xl text-sm mb-5">
+            <div className="flex items-start gap-2 bg-red-50 text-red-700 border border-red-100 p-3 rounded-xl text-sm mb-6">
+              <AlertCircle size={18} className="shrink-0 mt-0.5" />
               {error}
-            </p>
+            </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
 
             <FormField label="Customer Name">
               <input
@@ -121,7 +138,7 @@ function EditCustomer() {
                 value={formData.name}
                 onChange={handleChange}
                 required
-                className="form-input"
+                className={inputClass}
                 placeholder="Customer name"
               />
             </FormField>
@@ -133,7 +150,7 @@ function EditCustomer() {
                 value={formData.phone}
                 onChange={handleChange}
                 required
-                className="form-input"
+                className={inputClass}
                 placeholder="Mobile number"
               />
             </FormField>
@@ -145,7 +162,7 @@ function EditCustomer() {
                 onChange={handleChange}
                 required
                 rows={3}
-                className="form-input"
+                className={inputClass}
                 placeholder="Clothes details"
               />
             </FormField>
@@ -158,7 +175,7 @@ function EditCustomer() {
                 value={formData.totalAmount}
                 onChange={handleChange}
                 required
-                className="form-input"
+                className={inputClass}
                 placeholder="Total amount"
               />
             </FormField>
@@ -168,7 +185,7 @@ function EditCustomer() {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="form-input"
+                className={inputClass}
               >
                 <option value="Pending">Pending</option>
                 <option value="Ready">Ready</option>
@@ -182,7 +199,7 @@ function EditCustomer() {
                 value={formData.notes}
                 onChange={handleChange}
                 rows={2}
-                className="form-input"
+                className={inputClass}
                 placeholder="Additional notes"
               />
             </FormField>
@@ -190,7 +207,7 @@ function EditCustomer() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3 flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3.5 flex items-center justify-center gap-2 shadow-[0_8px_16px_-8px_rgba(4,120,87,0.7)] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save size={18} />
               {saving ? "Updating..." : "Update Customer"}
@@ -206,7 +223,7 @@ function EditCustomer() {
 function FormField({ label, children }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-2">
+      <label className="block text-sm font-semibold text-slate-800 mb-2">
         {label}
       </label>
       {children}

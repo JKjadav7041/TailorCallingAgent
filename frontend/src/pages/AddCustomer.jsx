@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -7,7 +6,6 @@ import {
   UserPlus,
   Phone,
   IndianRupee,
-  Shirt,
   User,
   CheckCircle,
   AlertCircle,
@@ -128,40 +126,42 @@ function AddCustomer() {
   };
 
   const inputClass = (field) =>
-    `w-full border rounded-xl p-3 outline-none transition ${
+    `w-full border rounded-xl p-3 text-sm bg-white outline-none transition ${
       errors[field]
-        ? "border-red-400 focus:ring-2 focus:ring-red-200"
-        : "border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+        ? "border-red-400 focus:ring-4 focus:ring-red-100"
+        : "border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
     }`;
 
+  const labelClass = "block text-sm font-semibold text-slate-800 mb-2";
+
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
+    <div className="min-h-screen bg-[#f3f6f4] px-4 py-6 sm:px-8 sm:py-10">
       <div className="max-w-2xl mx-auto">
 
         {/* Back Button */}
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-slate-500 hover:text-emerald-700 mb-6"
+          className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm mb-6 transition"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={16} />
           Back to Dashboard
         </button>
 
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_30px_-18px_rgba(15,23,42,0.2)] p-5 sm:p-8">
 
           {/* Header */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="bg-emerald-50 text-emerald-700 p-3 rounded-xl">
-              <UserPlus size={25} />
+          <div className="flex items-center gap-3.5 mb-8">
+            <div className="bg-emerald-50 text-emerald-700 w-12 h-12 rounded-2xl flex items-center justify-center">
+              <UserPlus size={24} />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold text-slate-800">
+              <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
                 Add New Customer
               </h1>
 
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-slate-500 mt-0.5">
                 Enter customer and clothes details
               </p>
             </div>
@@ -171,28 +171,30 @@ function AddCustomer() {
 
             {/* Customer Name */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Customer Name *
+              <label htmlFor="name" className={labelClass}>
+                Customer Name <span className="text-red-500">*</span>
               </label>
 
               <div className="relative">
                 <User
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
 
                 <input
+                  id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Enter customer name"
                   maxLength={80}
-                  className={`${inputClass("name")} pl-10`}
+                  className={`${inputClass("name")} pl-11`}
                 />
               </div>
 
               {errors.name && (
-                <p className="text-red-600 text-xs mt-2">
+                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-2">
+                  <AlertCircle size={13} className="shrink-0" />
                   {errors.name}
                 </p>
               )}
@@ -200,22 +202,23 @@ function AddCustomer() {
 
             {/* Phone Number */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Mobile Number *
+              <label htmlFor="phone" className={labelClass}>
+                Mobile Number <span className="text-red-500">*</span>
               </label>
 
-              <div className={`flex items-center border rounded-xl overflow-hidden transition ${
+              <div className={`flex items-center border rounded-xl overflow-hidden bg-white transition ${
                 errors.phone
                   ? "border-red-400"
-                  : "border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100"
+                  : "border-slate-300 focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-100"
               }`}>
 
-                <div className="flex items-center gap-2 px-4 py-3 bg-slate-50 border-r text-slate-700 font-semibold">
-                  <Phone size={17} />
+                <div className="flex items-center gap-2 px-4 py-3 bg-slate-50 border-r border-slate-200 text-slate-700 text-sm font-semibold">
+                  <Phone size={16} />
                   <span>+91</span>
                 </div>
 
                 <input
+                  id="phone"
                   name="phone"
                   type="tel"
                   inputMode="numeric"
@@ -224,7 +227,7 @@ function AddCustomer() {
                   onChange={handleChange}
                   placeholder="98765 43210"
                   maxLength={10}
-                  className="w-full min-w-0 p-3 outline-none bg-white tracking-wider"
+                  className="w-full min-w-0 p-3 text-sm outline-none bg-white tracking-wider"
                 />
 
                 {formData.phone.length === 10 && (
@@ -246,7 +249,8 @@ function AddCustomer() {
               </div>
 
               {errors.phone && (
-                <p className="text-red-600 text-xs mt-2">
+                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-2">
+                  <AlertCircle size={13} className="shrink-0" />
                   {errors.phone}
                 </p>
               )}
@@ -254,11 +258,12 @@ function AddCustomer() {
 
             {/* Clothes Details */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Clothes Details *
+              <label htmlFor="clothesDetails" className={labelClass}>
+                Clothes Details <span className="text-red-500">*</span>
               </label>
 
               <textarea
+                id="clothesDetails"
                 name="clothesDetails"
                 value={formData.clothesDetails}
                 onChange={handleChange}
@@ -269,7 +274,8 @@ function AddCustomer() {
               />
 
               {errors.clothesDetails && (
-                <p className="text-red-600 text-xs mt-2">
+                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-2">
+                  <AlertCircle size={13} className="shrink-0" />
                   {errors.clothesDetails}
                 </p>
               )}
@@ -277,17 +283,18 @@ function AddCustomer() {
 
             {/* Amount */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Total Amount *
+              <label htmlFor="totalAmount" className={labelClass}>
+                Total Amount <span className="text-red-500">*</span>
               </label>
 
               <div className="relative">
                 <IndianRupee
                   size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
                 />
 
                 <input
+                  id="totalAmount"
                   name="totalAmount"
                   type="number"
                   min="0"
@@ -295,12 +302,13 @@ function AddCustomer() {
                   value={formData.totalAmount}
                   onChange={handleChange}
                   placeholder="Enter total amount"
-                  className={`${inputClass("totalAmount")} pl-10`}
+                  className={`${inputClass("totalAmount")} pl-11`}
                 />
               </div>
 
               {errors.totalAmount && (
-                <p className="text-red-600 text-xs mt-2">
+                <p className="flex items-center gap-1.5 text-red-600 text-xs mt-2">
+                  <AlertCircle size={13} className="shrink-0" />
                   {errors.totalAmount}
                 </p>
               )}
@@ -308,11 +316,12 @@ function AddCustomer() {
 
             {/* Status */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
-                Order Status *
+              <label htmlFor="status" className={labelClass}>
+                Order Status <span className="text-red-500">*</span>
               </label>
 
               <select
+                id="status"
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
@@ -326,11 +335,12 @@ function AddCustomer() {
 
             {/* Notes */}
             <div>
-              <label className="block text-sm font-semibold mb-2">
+              <label htmlFor="notes" className={labelClass}>
                 Notes (Optional)
               </label>
 
               <textarea
+                id="notes"
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
@@ -353,7 +363,7 @@ function AddCustomer() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3.5 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3.5 shadow-[0_8px_16px_-8px_rgba(4,120,87,0.7)] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Saving Customer..." : "Save Customer"}
             </button>
