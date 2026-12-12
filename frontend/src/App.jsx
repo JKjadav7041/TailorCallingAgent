@@ -168,6 +168,78 @@ function App() {
     }
   };
 
+
+  // START QUEUE
+  const handleStartQueue = async () => {
+    if (!queue?._id) return;
+
+    try {
+      const response = await api.patch(
+        `/call-queues/${queue._id}/start`
+      );
+      setQueue(response.data.data);
+    } catch (error) {
+      window.alert(
+        error.response?.data?.message || "Failed to start queue."
+      );
+    }
+  };
+
+  // PAUSE QUEUE
+  const handlePauseQueue = async () => {
+    if (!queue?._id) return;
+
+    try {
+      const response = await api.patch(
+        `/call-queues/${queue._id}/pause`
+      );
+      setQueue(response.data.data);
+    } catch (error) {
+      window.alert(
+        error.response?.data?.message || "Failed to pause queue."
+      );
+    }
+  };
+
+  // RESUME QUEUE
+  const handleResumeQueue = async () => {
+    if (!queue?._id) return;
+
+    try {
+      const response = await api.patch(
+        `/call-queues/${queue._id}/resume`
+      );
+      setQueue(response.data.data);
+    } catch (error) {
+      window.alert(
+        error.response?.data?.message || "Failed to resume queue."
+      );
+    }
+  };
+
+  // STOP QUEUE
+  const handleStopQueue = async () => {
+    if (!queue?._id) return;
+
+    const confirmStop = window.confirm(
+      "Are you sure you want to stop this queue?"
+    );
+
+    if (!confirmStop) return;
+
+    try {
+      const response = await api.patch(
+        `/call-queues/${queue._id}/stop`
+      );
+      setQueue(response.data.data);
+    } catch (error) {
+      window.alert(
+        error.response?.data?.message || "Failed to stop queue."
+      );
+    }
+  };
+
+
   useEffect(() => {
     fetchCustomers();
   }, []);
@@ -539,8 +611,8 @@ function App() {
                               ₹{Number(customer.totalAmount).toLocaleString("en-IN")}
                             </p>
                             <span className={`text-xs ${customer.status === "Ready"
-                                ? "text-emerald-600"
-                                : "text-orange-600"
+                              ? "text-emerald-600"
+                              : "text-orange-600"
                               }`}>
                               {customer.status}
                             </span>
@@ -571,45 +643,135 @@ function App() {
                   )}
                 </div>
 
+
                 {/* Created Queue */}
                 {queue && (
                   <div className="bg-white border rounded-2xl p-6">
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-lg font-bold">
-                        Calling Queue Created
-                      </h3>
-                      <span className="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">
+
+                    {/* Queue Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-bold">
+                          Calling Queue
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Queue ID: {queue._id}
+                        </p>
+                      </div>
+
+                      <span className={`px-4 py-2 rounded-full text-xs font-bold uppercase w-fit ${queue.status === "running"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : queue.status === "paused"
+                            ? "bg-amber-50 text-amber-700"
+                            : queue.status === "stopped"
+                              ? "bg-red-50 text-red-700"
+                              : queue.status === "completed"
+                                ? "bg-blue-50 text-blue-700"
+                                : "bg-slate-100 text-slate-600"
+                        }`}>
                         {queue.status}
                       </span>
                     </div>
 
-                    <p className="text-sm text-slate-500 mt-2">
-                      Queue ID: {queue._id}
-                    </p>
+                    {/* Queue Controls */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
 
-                    <div className="mt-5 space-y-3">
-                      {queue.calls?.map((call, index) => (
-                        <div
-                          key={call._id || index}
-                          className="flex justify-between items-center border-b pb-3"
+                      {queue.status === "pending" && (
+                        <button
+                          onClick={handleStartQueue}
+                          className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl py-3 font-semibold"
                         >
-                          <div>
-                            <p className="font-medium">
-                              {index + 1}. {call.customerName}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {call.phone}
-                            </p>
-                          </div>
+                          Start Queue
+                        </button>
+                      )}
 
-                          <span className="text-xs bg-orange-50 text-orange-700 px-3 py-1 rounded-full">
-                            {call.status}
-                          </span>
-                        </div>
-                      ))}
+                      {queue.status === "running" && (
+                        <button
+                          onClick={handlePauseQueue}
+                          className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl py-3 font-semibold"
+                        >
+                          Pause Queue
+                        </button>
+                      )}
+
+                      {queue.status === "paused" && (
+                        <button
+                          onClick={handleResumeQueue}
+                          className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl py-3 font-semibold"
+                        >
+                          Resume Queue
+                        </button>
+                      )}
+
+                      {["pending", "running", "paused"].includes(queue.status) && (
+                        <button
+                          onClick={handleStopQueue}
+                          className="bg-red-600 hover:bg-red-700 text-white rounded-xl py-3 font-semibold"
+                        >
+                          Stop Queue
+                        </button>
+                      )}
+
                     </div>
+
+                    {/* Customer List */}
+                    <div className="mt-6">
+                      <h4 className="font-semibold mb-4">
+                        Queue Customers
+                      </h4>
+
+                      <div className="space-y-3">
+                        {queue.calls?.map((call, index) => (
+                          <div
+                            key={call._id || index}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border rounded-xl p-4"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                                {index + 1}
+                              </div>
+
+                              <div>
+                                <p className="font-semibold">
+                                  {call.customerName}
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  {call.phone}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center justify-between sm:justify-end gap-4">
+                              <p className="font-semibold text-sm">
+                                ₹{Number(call.amount).toLocaleString("en-IN")}
+                              </p>
+
+                              <span className={`text-xs px-3 py-1 rounded-full font-semibold ${call.status === "completed"
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : call.status === "failed"
+                                    ? "bg-red-50 text-red-700"
+                                    : call.status === "skipped"
+                                      ? "bg-slate-100 text-slate-600"
+                                      : "bg-amber-50 text-amber-700"
+                                }`}>
+                                {call.status}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Important Notice */}
+                    <div className="mt-6 bg-amber-50 text-amber-800 rounded-xl p-4 text-sm">
+                      <AlertCircle size={18} className="inline mr-2" />
+                      Queue controls currently update database status only.
+                      Actual phone calls are not connected yet.
+                    </div>
+
                   </div>
                 )}
+
               </div>
             )}
 

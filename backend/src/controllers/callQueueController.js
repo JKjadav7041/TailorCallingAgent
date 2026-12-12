@@ -2,11 +2,12 @@
 const mongoose = require("mongoose");
 const Customer = require("../models/Customer");
 const CallQueue = require("../models/CallQueue");
+const { generateGujaratiAudio } = require("../services/sarvamService");
 
 // CREATE CALL QUEUE
 const createCallQueue = async (req, res) => {
   try {
-    const { customerIds } = req.body;
+    const { customerIds } = req.body || {};
 
     if (!Array.isArray(customerIds) || customerIds.length === 0) {
       return res.status(400).json({
@@ -325,14 +326,115 @@ const startCallQueue = async (req, res) => {
   }
 };
 
+// GENERATE AUDIO FOR ALL CUSTOMERS IN QUEUE
+const generateQueueAudio = async (req, res) => {
+  try {
+    const queue = await CallQueue.findById(req.params.id);
+
+    if (!queue) {
+      return res.status(404).json({
+        success: false,
+        message: "Calling queue not found.",
+      });
+    }
+
+    if (queue.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Generate audio only for a pending queue.",
+      });
+    }
+
+    let generated = 0;
+    let failed = 0;
+    let skipped = 0;
+
+    for (const call of queue.calls) {
+      // Do not generate an already generated recording.
+      if (
+        call.audioStatus === "completed" &&
+        call.audioUrl
+      ) {
+        skipped++;
+        continue;
+      }
+
+      call.audioStatus = "generating";
+      call.audioError = null;
+
+      await queue.save();
+
+      try {
+        const message =
+          `નમસ્કાર ${call.customerName}, ` +
+          `હું હંસાબેનની કોલિંગ એજન્ટ વાત કરી રહી છું. ` +
+          `તમારા કપડાં તૈયાર થઈ ગયા છે. ` + 
+          `તમારો કુલ હિસાબ ${call.amount} રૂપિયા થાય છે. ` +
+          `તો કૃપા કરીને અમારા ઘરે આવીને તમારા કપડાં લઈ જશો. ` +
+          `આભાર!`;
+
+        const fileName =
+          `${queue._id}_${call._id}.wav`;
+
+        const result = await generateGujaratiAudio({
+          text: message,
+          fileName,
+        });
+
+        call.audioUrl = result.audioUrl;
+        call.audioStatus = "completed";
+        call.audioGeneratedAt = new Date();
+        call.audioError = null;
+
+        generated++;
+      } catch (audioError) {
+        call.audioStatus = "failed";
+        call.audioError = audioError.message;
+
+        failed++;
+
+        console.error(
+          `Audio failed for ${call.customerName}:`,
+          audioError.message
+        );
+      }
+
+      await queue.save();
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Queue audio generation finished.",
+      summary: {
+        total: queue.calls.length,
+        generated,
+        failed,
+        skipped,
+      },
+      data: queue,
+    });
+
+  } catch (error) {
+    console.error("Generate Queue Audio Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to generate queue audio.",
+      error: error.message,
+    });
+  }
+};
+
+
 
 
 module.exports = {
   createCallQueue,
   getCallQueues,
   getCallQueueById,
-    pauseCallQueue,
-    resumeCallQueue,
-    stopCallQueue,
-    startCallQueue,
+  pauseCallQueue,
+  resumeCallQueue,
+  stopCallQueue,
+  startCallQueue,
+  generateQueueAudio,
 };

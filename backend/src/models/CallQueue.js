@@ -52,6 +52,28 @@ const callItemSchema = new mongoose.Schema({
     type: String,
     default: null,
   },
+
+  audioUrl: {
+    type: String,
+    default: null,
+  },
+
+  audioStatus: {
+    type: String,
+    enum: ["pending", "generating", "completed", "failed"],
+    default: "pending",
+  },
+
+  audioGeneratedAt: {
+    type: Date,
+    default: null,
+  },
+
+  audioError: {
+    type: String,
+    default: null,
+  },
+
 });
 
 const callQueueSchema = new mongoose.Schema(

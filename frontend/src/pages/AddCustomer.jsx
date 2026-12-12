@@ -2,7 +2,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import {
+  ArrowLeft,
+  UserPlus,
+  Phone,
+  IndianRupee,
+  Shirt,
+  User,
+  CheckCircle,
+  AlertCircle,
+} from "lucide-react";
 
 function AddCustomer() {
   const navigate = useNavigate();
@@ -16,20 +25,80 @@ function AddCustomer() {
     notes: "",
   });
 
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    setFormData((prev) => ({
+    if (name === "phone") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
+
+      setFormData((prev) => ({
+        ...prev,
+        phone: digitsOnly,
+      }));
+    } else if (name === "totalAmount") {
+      setFormData((prev) => ({
+        ...prev,
+        totalAmount: value,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
+
+    setErrors((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: "",
     }));
+
+    setError("");
   };
 
+  // Form validation
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (formData.name.trim().length < 2) {
+      newErrors.name = "Name must contain at least 2 characters.";
+    }
+
+    if (!/^[6-9]\d{9}$/.test(formData.phone)) {
+      newErrors.phone =
+        "Enter a valid 10-digit Indian mobile number.";
+    }
+
+    if (!formData.clothesDetails.trim()) {
+      newErrors.clothesDetails =
+        "Please enter clothes details.";
+    }
+
+    if (
+      formData.totalAmount === "" ||
+      !Number.isFinite(Number(formData.totalAmount)) ||
+      Number(formData.totalAmount) < 0
+    ) {
+      newErrors.totalAmount =
+        "Please enter a valid amount (zero or more).";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!validateForm()) {
+      return;
+    }
 
     try {
       setLoading(true);
@@ -37,119 +106,217 @@ function AddCustomer() {
 
       await api.post("/customers", {
         ...formData,
+        name: formData.name.trim(),
+        phone: formData.phone,
+        clothesDetails: formData.clothesDetails.trim(),
         totalAmount: Number(formData.totalAmount),
+        notes: formData.notes.trim(),
       });
 
-      alert("Customer successfully added!");
+      window.alert("Customer successfully added!");
       navigate("/");
     } catch (err) {
-      console.error(err);
+      console.error("Add customer error:", err);
+
       setError(
-        err.response?.data?.message || "Customer add nahi ho paya."
+        err.response?.data?.message ||
+        "Customer add nahi ho paya."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const inputClass = (field) =>
+    `w-full border rounded-xl p-3 outline-none transition ${
+      errors[field]
+        ? "border-red-400 focus:ring-2 focus:ring-red-200"
+        : "border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+    }`;
+
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
       <div className="max-w-2xl mx-auto">
 
+        {/* Back Button */}
         <button
+          type="button"
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-slate-500 mb-6"
+          className="flex items-center gap-2 text-slate-500 hover:text-emerald-700 mb-6"
         >
           <ArrowLeft size={18} />
           Back to Dashboard
         </button>
 
-        <div className="bg-white rounded-2xl border p-6 sm:p-8">
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8">
 
-          <div className="flex items-center gap-3 mb-7">
+          {/* Header */}
+          <div className="flex items-center gap-3 mb-8">
             <div className="bg-emerald-50 text-emerald-700 p-3 rounded-xl">
               <UserPlus size={25} />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold">Add New Customer</h1>
-              <p className="text-sm text-slate-400">
+              <h1 className="text-2xl font-bold text-slate-800">
+                Add New Customer
+              </h1>
+
+              <p className="text-sm text-slate-400 mt-1">
                 Enter customer and clothes details
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
+            {/* Customer Name */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Customer Name
+              <label className="block text-sm font-semibold mb-2">
+                Customer Name *
               </label>
-              <input
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Enter customer name"
-                required
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
-              />
+
+              <div className="relative">
+                <User
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+
+                <input
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Enter customer name"
+                  maxLength={80}
+                  className={`${inputClass("name")} pl-10`}
+                />
+              </div>
+
+              {errors.name && (
+                <p className="text-red-600 text-xs mt-2">
+                  {errors.name}
+                </p>
+              )}
             </div>
 
+            {/* Phone Number */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Mobile Number
+              <label className="block text-sm font-semibold mb-2">
+                Mobile Number *
               </label>
-              <input
-                name="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="Enter mobile number"
-                required
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
-              />
+
+              <div className={`flex items-center border rounded-xl overflow-hidden transition ${
+                errors.phone
+                  ? "border-red-400"
+                  : "border-slate-200 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100"
+              }`}>
+
+                <div className="flex items-center gap-2 px-4 py-3 bg-slate-50 border-r text-slate-700 font-semibold">
+                  <Phone size={17} />
+                  <span>+91</span>
+                </div>
+
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder="98765 43210"
+                  maxLength={10}
+                  className="w-full min-w-0 p-3 outline-none bg-white tracking-wider"
+                />
+
+                {formData.phone.length === 10 && (
+                  <CheckCircle
+                    size={20}
+                    className="text-emerald-600 mr-3 shrink-0"
+                  />
+                )}
+              </div>
+
+              <div className="flex justify-between mt-2">
+                <p className="text-xs text-slate-400">
+                  Enter 10-digit Indian mobile number
+                </p>
+
+                <p className="text-xs text-slate-400">
+                  {formData.phone.length}/10
+                </p>
+              </div>
+
+              {errors.phone && (
+                <p className="text-red-600 text-xs mt-2">
+                  {errors.phone}
+                </p>
+              )}
             </div>
 
+            {/* Clothes Details */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Clothes Details
+              <label className="block text-sm font-semibold mb-2">
+                Clothes Details *
               </label>
+
               <textarea
                 name="clothesDetails"
                 value={formData.clothesDetails}
                 onChange={handleChange}
                 placeholder="Example: 2 Shirts and 1 Pant"
-                required
                 rows={3}
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
+                maxLength={500}
+                className={inputClass("clothesDetails")}
               />
+
+              {errors.clothesDetails && (
+                <p className="text-red-600 text-xs mt-2">
+                  {errors.clothesDetails}
+                </p>
+              )}
             </div>
 
+            {/* Amount */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Total Amount (₹)
+              <label className="block text-sm font-semibold mb-2">
+                Total Amount *
               </label>
-              <input
-                name="totalAmount"
-                type="number"
-                min="0"
-                value={formData.totalAmount}
-                onChange={handleChange}
-                placeholder="Enter amount"
-                required
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
-              />
+
+              <div className="relative">
+                <IndianRupee
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+
+                <input
+                  name="totalAmount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={formData.totalAmount}
+                  onChange={handleChange}
+                  placeholder="Enter total amount"
+                  className={`${inputClass("totalAmount")} pl-10`}
+                />
+              </div>
+
+              {errors.totalAmount && (
+                <p className="text-red-600 text-xs mt-2">
+                  {errors.totalAmount}
+                </p>
+              )}
             </div>
 
+            {/* Status */}
             <div>
-              <label className="block text-sm font-medium mb-2">
-                Order Status
+              <label className="block text-sm font-semibold mb-2">
+                Order Status *
               </label>
+
               <select
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
+                className={inputClass("status")}
               >
                 <option value="Pending">Pending</option>
                 <option value="Ready">Ready</option>
@@ -157,31 +324,43 @@ function AddCustomer() {
               </select>
             </div>
 
+            {/* Notes */}
             <div>
-              <label className="block text-sm font-medium mb-2">
+              <label className="block text-sm font-semibold mb-2">
                 Notes (Optional)
               </label>
+
               <textarea
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
                 placeholder="Additional information..."
                 rows={2}
-                className="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-emerald-500"
+                maxLength={1000}
+                className={inputClass("notes")}
               />
             </div>
 
+            {/* Server Error */}
             {error && (
-              <p className="text-sm text-red-600">{error}</p>
+              <div className="bg-red-50 text-red-700 border border-red-100 rounded-xl p-3 flex items-start gap-2 text-sm">
+                <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                {error}
+              </div>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3 disabled:opacity-50"
+              className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl p-3.5 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? "Saving..." : "Save Customer"}
+              {loading ? "Saving Customer..." : "Save Customer"}
             </button>
+
+            <p className="text-center text-xs text-slate-400">
+              Fields marked with * are required.
+            </p>
 
           </form>
         </div>

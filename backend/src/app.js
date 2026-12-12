@@ -3,6 +3,7 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
+const path = require("path");
 
 // Middleware
 app.use(cors());
@@ -14,6 +15,11 @@ const callQueueRoutes = require("./routes/callQueueRoutes");
 
 app.use("/api/customers", customerRoutes);
 app.use("/api/call-queues", callQueueRoutes);
+// Serve generated audio files
+app.use(
+  "/audio",
+  express.static(path.join(__dirname, "../uploads/audio"))
+);
 
 // Home Route
 app.get("/", (req, res) => {
