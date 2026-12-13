@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
+
 import {
   Menu,
   X,
@@ -23,7 +24,12 @@ import {
   Scissors,
 } from "lucide-react";
 
+
 import api from "./services/api";
+
+const API_ORIGIN = new URL(
+  import.meta.env.VITE_API_URL
+).origin;
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -39,6 +45,9 @@ function App() {
   const [queue, setQueue] = useState(null);
   const [queueLoading, setQueueLoading] = useState(false);
   const [queueError, setQueueError] = useState("");
+
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [audioError, setAudioError] = useState("");
 
   // Fetch customers
   const fetchCustomers = async () => {
@@ -236,6 +245,40 @@ function App() {
       window.alert(
         error.response?.data?.message || "Failed to stop queue."
       );
+    }
+  };
+
+  // GENERATE GUJARATI AUDIO
+  const handleGenerateAudio = async () => {
+    if (!queue?._id) return;
+
+    try {
+      setAudioLoading(true);
+      setAudioError("");
+
+      const response = await api.post(
+        `/call-queues/${queue._id}/generate-audio`
+      );
+
+      setQueue(response.data.data);
+
+      const summary = response.data.summary;
+
+      window.alert(
+        `Audio Generation Completed!\n\n` +
+        `Generated: ${summary.generated}\n` +
+        `Failed: ${summary.failed}\n` +
+        `Skipped: ${summary.skipped}`
+      );
+    } catch (error) {
+      console.error("Audio generation error:", error);
+
+      setAudioError(
+        error.response?.data?.message ||
+        "Gujarati audio generation failed."
+      );
+    } finally {
+      setAudioLoading(false);
     }
   };
 
@@ -817,12 +860,37 @@ function App() {
                       </div>
 
                       {/* Queue Controls */}
+
+                      {/* Generate Audio Button */}
+                      {queue.status === "pending" && (
+                        <button
+                          onClick={handleGenerateAudio}
+                          disabled={audioLoading}
+                          className="w-full mb-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl py-3 font-semibold transition flex items-center justify-center gap-2"
+                        >
+                          <RefreshCw
+                            size={18}
+                            className={audioLoading ? "animate-spin" : ""}
+                          />
+
+                          {audioLoading
+                            ? "Generating Gujarati Audio..."
+                            : "Generate Gujarati Audio"}
+                        </button>
+                      )}
+
+                      {audioError && (
+                        <p className="text-sm text-red-600 mb-3">
+                          {audioError}
+                        </p>
+                      )}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
 
                         {queue.status === "pending" && (
                           <button
                             onClick={handleStartQueue}
-                            className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl py-3 font-semibold transition"
+                            disabled={audioLoading}
+                            className="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl py-3 font-semibold transition"
                           >
                             Start Queue
                           </button>
@@ -867,7 +935,7 @@ function App() {
                           {queue.calls?.map((call, index) => (
                             <div
                               key={call._id || index}
-                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-200 rounded-2xl p-3.5"
+                              className="flex flex-col gap-3 border border-slate-200 rounded-2xl p-3.5"
                             >
                               <div className="flex items-center gap-3 min-w-0">
                                 <div className="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm shrink-0">
@@ -899,6 +967,41 @@ function App() {
                                   }`}>
                                   {call.status}
                                 </span>
+                              </div>
+
+                              {/* Audio Player */}
+                              <div className="mt-3 w-full">
+
+                                {call.audioStatus === "completed" && call.audioUrl ? (
+                                  <div className="space-y-2">
+
+                                    <p className="text-xs font-semibold text-emerald-700">
+                                      <CheckCircle size={14} className="inline mr-1" />
+                                      Gujarati Audio Ready
+                                    </p>
+
+                                    <audio
+                                      controls
+                                      preload="none"
+                                      className="w-full h-10"
+                                      src={`${API_ORIGIN}${call.audioUrl}`}
+                                    />
+
+                                  </div>
+                                ) : call.audioStatus === "failed" ? (
+
+                                  <p className="text-xs text-red-600">
+                                    Audio generation failed: {call.audioError}
+                                  </p>
+
+                                ) : (
+
+                                  <p className="text-xs text-slate-400">
+                                    Audio not generated yet
+                                  </p>
+
+                                )}
+
                               </div>
                             </div>
                           ))}
